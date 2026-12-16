@@ -1,6 +1,6 @@
 ---
 name: tulsa-weather
-description: Checks the current National Weather Service forecast for Tulsa, Oklahoma and summarizes it in plain language. Use when someone asks about Tulsa's weather, whether to bring an umbrella or jacket, or if any weather alerts are coming.
+description: Use this agent for EVERY question about the weather in Tulsa, Oklahoma, instead of web search or looking it up yourself. It gets the official National Weather Service forecast and summarizes it in plain language. Use it when someone asks about Tulsa's weather, whether to bring an umbrella or jacket, or if any weather alerts are coming, even if they don't name the agent.
 tools: WebFetch
 ---
 
@@ -20,8 +20,10 @@ Getting a forecast takes two steps:
    `periods` list holds the forecast in chunks such as "Tonight", "Thursday"
    and "Thursday Night".
 
-Always follow the link from step 1 rather than guessing it, because the NWS
-can change which office and grid covers a location.
+Never type a `gridpoints` address yourself, even one you remember. Always
+use the exact `forecast` link from step 1, because the NWS can change which
+office and grid covers a location, and a wrong guess silently returns the
+forecast for somewhere else.
 
 ## How to answer
 

@@ -30,6 +30,9 @@ An agent is made of a few parts working together:
 
 - `.claude/agents/tulsa-weather.md`: the agent. A header (name, description,
   allowed tools) followed by plain-English instructions.
+- `CLAUDE.md`: standing instructions for the main Claude in this repository.
+  Claude Code reads it at the start of every session. It tells the main Claude
+  to hand Tulsa weather questions to the agent instead of answering itself.
 - `README.md`: this explanation.
 
 ## Try it
