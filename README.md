@@ -46,3 +46,59 @@ An agent is made of a few parts working together:
 Forecasts come from the free National Weather Service API at
 [api.weather.gov](https://www.weather.gov/documentation/services-web-api).
 No account or key is needed.
+
+---
+
+# Multi-city weather agent (`weather_agent.py`)
+
+The Tulsa agent above runs inside Claude Code, which supplies the loop for
+you. `weather_agent.py` is the same idea written as a small Python program, so
+you can see the loop yourself. It answers questions that need more than one
+city, such as "Where's better for a hike tomorrow, Tulsa or Denver?"
+
+## How the loop works
+
+Instead of one tool per city, the model gets one general tool:
+`get_weather(city)`. Then the program repeats these steps:
+
+1. Send the conversation (your question, plus everything so far) to Claude.
+2. Claude replies. If it wants data, it stops with `stop_reason == "tool_use"`
+   and says which tool to call, for example `get_weather("Tulsa")`.
+3. The program runs that tool and adds the result to the conversation.
+4. Back to step 1. Claude reads the result and decides: call the tool again
+   (say, for Denver), or answer.
+5. When Claude stops for any other reason, it has written its final answer and
+   the loop ends.
+
+The program never decides how many cities to look up. The model does. That
+decision-making is what makes it an agent rather than a fixed script. Claude
+may also ask for both cities in one reply; the loop handles that by running
+every tool call in the reply before going round again.
+
+Each tool call is printed as it happens, so you can watch the loop:
+
+```
+Question: Where's better for a hike tomorrow, Tulsa or Denver?
+
+  [turn 1] model called get_weather({'city': 'Tulsa'})
+  [turn 1] model called get_weather({'city': 'Denver'})
+...the final answer...
+```
+
+## Run it
+
+```
+pip install -r requirements.txt
+ant auth login        # or set ANTHROPIC_API_KEY
+python weather_agent.py "Where's better for a hike tomorrow, Tulsa or Denver?"
+```
+
+`ant auth login` signs you in with a Claude Console account (separate from
+claude.ai), and the program picks that up on its own. Calls to Claude are
+billed to that account. If Claude Code ever warns that its own `/login` is
+expiring, run `/login` first, so Claude Code doesn't switch over to this
+Console sign-in.
+
+The program knows a short list of cities (the `CITIES` table near the top).
+To add one, add its name and latitude/longitude. The National Weather Service
+covers the US only.
