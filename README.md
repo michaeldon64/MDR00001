@@ -102,3 +102,25 @@ Console sign-in.
 The program knows a short list of cities (the `CITIES` table near the top).
 To add one, add its name and latitude/longitude. The National Weather Service
 covers the US only.
+
+## A friendly chat page (`chat_app.py`)
+
+`chat_app.py` puts the same agent behind a chat page in your web browser,
+using [Streamlit](https://streamlit.io). You type a question, watch each
+`get_weather` call appear as the agent makes it, and read the answer. The
+agent remembers the conversation, so you can ask follow-ups like "And the day
+after?". "Start a new chat" in the sidebar clears it.
+
+```
+pip install -r requirements.txt
+streamlit run chat_app.py
+```
+
+Your browser opens at `http://localhost:8501`. Stop the page with Ctrl+C in
+the terminal.
+
+The page runs only on your own computer: "localhost" means "this machine", so
+nobody else can reach it, and it stops when you close the terminal. Making it
+reachable from anywhere means running the same code on a server in the cloud
+(for example Streamlit Community Cloud), with your API key stored as a secret
+on that server and some kind of sign-in so strangers can't spend your credits.

@@ -121,12 +121,27 @@ def run_tool(name: str, tool_input: dict) -> str:
 # 3. The agent loop
 # ---------------------------------------------------------------------------
 
-def ask(question: str) -> str:
+def print_tool_call(turn: int, name: str, tool_input: dict) -> None:
+    """The default way to show a tool call: print it in the terminal."""
+    print(f"  [turn {turn}] model called {name}({tool_input})")
+
+
+def ask(question: str, messages: list | None = None, on_tool_call=print_tool_call) -> str:
+    """Answer one question.
+
+    messages: the conversation so far. Pass the same list every time to let
+        the agent remember earlier questions (the chat page does this). Leave
+        it out for a fresh, one-off question.
+    on_tool_call: a function called each time the model uses a tool, so the
+        caller decides how to show it (print it, or draw it on a web page).
+    """
     client = anthropic.Anthropic()  # Reads your credentials (see README).
 
     # The conversation so far. Each trip around the loop adds to it, so the
     # model always sees everything it has asked for and learned.
-    messages = [{"role": "user", "content": question}]
+    if messages is None:
+        messages = []
+    messages.append({"role": "user", "content": question})
 
     turn = 0
     while True:
@@ -159,7 +174,7 @@ def ask(question: str) -> str:
         for block in response.content:
             if block.type != "tool_use":
                 continue
-            print(f"  [turn {turn}] model called {block.name}({block.input})")
+            on_tool_call(turn, block.name, block.input)
             try:
                 result = run_tool(block.name, block.input)
                 tool_results.append(
